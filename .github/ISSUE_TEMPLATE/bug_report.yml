@@ -1,0 +1,73 @@
+name: Bug report / 问题反馈
+description: Report a bug or visual issue / 反馈 Bug 或界面问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量附上截图、OpenCode 版本和 Studio 状态信息。
+        Thanks for reporting! Screenshots and version details help a lot.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述 / What happened
+      description: 发生了什么？你期望看到什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 打开 OpenCode Theme Studio ...
+        2. 选择壁纸 / 点击应用 ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: injector-version
+    attributes:
+      label: 注入器版本 / Injector version
+      placeholder: v1.6.1
+    validations:
+      required: true
+  - type: input
+    id: opencode-version
+    attributes:
+      label: OpenCode Desktop 版本 / version
+      placeholder: v2.5.1
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows 版本 / version
+      placeholder: Windows 11 23H2 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: wallpaper-source
+    attributes:
+      label: 壁纸来源 / Wallpaper source
+      options:
+        - 本地图片 / Local image
+        - 本地视频 / Local video
+        - Wallpaper Engine 视频 / Video
+        - Wallpaper Engine 场景 / Scene
+        - 内置示例 / Bundled sample
+        - 其他 / Other
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图 / 日志 / Screenshots or logs
+      description: 直接粘贴截图即可；可附上 `node core/theme_engine.js --status` 的输出（注意隐藏敏感信息）。
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认 / Checklist
+      options:
+        - label: 我已确认 OpenCode 已重启并加载最新注入（或在 Studio 点击过「重新注入 / 更新」）
+        - label: 我已搜索过现有 Issue，没有重复反馈

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenCode Theme Studio</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon"><img src="/icon.png" alt="OpenCode Theme" /></div>
+        <div class="brand-text">
+          <h1>OpenCode Theme</h1>
+          <span>Studio · <em>v1.6.2</em></span>
+        </div>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button class="nav-item active" data-page="home">
+          <span class="nav-ico">◈</span>
+          <span class="nav-label">首页<small>实时预览与调整</small></span>
+        </button>
+        <button class="nav-item" data-page="wallpapers">
+          <span class="nav-ico">▦</span>
+          <span class="nav-label">壁纸<small>Wallpaper Engine / 本地</small></span>
+        </button>
+        <button class="nav-item" data-page="presets">
+          <span class="nav-ico">❏</span>
+          <span class="nav-label">预设<small>保存 / 应用 / 导入导出</small></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="status-card">
+          <div class="status-line"><span class="status-dot" id="statusDot"></span><span id="statusText">检测中…</span></div>
+          <div class="status-sub" id="statusSub">正在读取 OpenCode 状态</div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btnInstall">注入到 OpenCode</button>
+        <div class="foot-actions">
+          <button class="btn btn-small btn-ghost" id="btnRestore">恢复原版</button>
+          <button class="btn btn-small btn-ghost" id="btnUninstall">彻底卸载</button>
+        </div>
+        <button class="link-btn" id="btnOpenConfig">打开配置目录</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- ============ 首页 ============ -->
+      <section class="page active" id="page-home">
+        <header class="page-head">
+          <div>
+            <h2>首页</h2>
+            <p>先在这里预览并精细调节，满意后点击「应用到 OpenCode」才会真正生效</p>
+          </div>
+          <div class="head-actions">
+            <span class="dirty-badge hidden" id="dirtyBadge">● 有未应用修改</span>
+            <button class="btn btn-small btn-ghost" id="btnDiscard" disabled>放弃更改</button>
+            <button class="btn btn-primary" id="btnApply" disabled>已应用到 OpenCode</button>
+            <button class="btn btn-small btn-secondary" id="btnRefresh">刷新状态</button>
+          </div>
+        </header>
+
+        <div class="home-layout">
+          <div class="preview-col">
+            <div class="preview-card">
+          <div class="preview-window" id="previewWindow">
+            <div class="pv-stage" id="pvStage">
+              <div class="pv-topbar">
+                <div class="pv-top-left">
+                  <span class="pv-icon-btn" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+                  <span class="pv-icon-btn" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3v10" stroke="currentColor" stroke-width="1.3"/></svg></span>
+                  <span class="pv-icon-btn" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 10l3.2 3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+                  <span class="pv-icon-btn" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.8v3.4l2.2 1.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+                  <div class="pv-tab active"><span class="pv-tab-ico">✎</span><span>会话</span><span class="pv-tab-x">×</span></div>
+                  <span class="pv-icon-btn pv-plus">＋</span>
+                </div>
+                <div class="pv-top-right">
+                  <span class="pv-win-btn">─</span>
+                  <span class="pv-win-btn">□</span>
+                  <span class="pv-win-btn pv-close">✕</span>
+                </div>
+              </div>
+              <div class="pv-content">
+                <aside class="pv-sidebar">
+                  <div class="pv-side-item"><span class="pv-si-ico">⌂</span> 主页</div>
+                  <div class="pv-side-item"><span class="pv-si-ico">⌕</span> 搜索会话</div>
+                  <div class="pv-side-item"><span class="pv-si-ico">◷</span> Automations</div>
+                  <div class="pv-side-item"><span class="pv-si-ico">✎</span> 新建会话</div>
+                  <div class="pv-divider"></div>
+                  <div class="pv-side-section">项目</div>
+                  <div class="pv-side-item pv-project"><span class="pv-proj-ico">云</span> 云服务器</div>
+                  <div class="pv-side-item pv-project"><span class="pv-proj-ico">默</span> opencode-theme</div>
+                  <div class="pv-side-item pv-session active">opencode 主题美化</div>
+                  <div class="pv-side-item pv-session">寻找 opencode 热门插件</div>
+                  <div class="pv-side-item pv-session">会话</div>
+                  <div class="pv-side-gap"></div>
+                  <div class="pv-side-item"><span class="pv-si-ico">⚙</span> 设置</div>
+                </aside>
+                <div class="pv-main">
+                  <div class="pv-session-header">
+                    <div class="pv-breadcrumb"><span class="pv-proj-ico small">默</span> opencode-theme <span class="pv-sep">/</span> <b>opencode 主题美化</b> <span class="pv-sep">···</span></div>
+                    <div class="pv-header-right"><span class="pv-token">◔ 43万</span><span class="pv-hico">▤</span><span class="pv-hico">▥</span><span class="pv-hico">▢</span></div>
+                  </div>
+                  <div class="pv-chat">
+                    <div class="pv-bubble user">帮我把 OpenCode 换成全屏动态壁纸，并保证文字清晰</div>
+                    <div class="pv-answer">
+                      <div class="pv-answer-head"><span class="pv-avatar">OC</span><b>OpenCode</b></div>
+                      <ul>
+                        <li>壁纸已铺满整个 OpenCode 窗口，侧边栏使用磨砂玻璃区分，对话历史与按钮保持可读。</li>
+                        <li>已应用亮度遮罩 48%，文字对比度更清晰；支持上下左右位置微调。</li>
+                        <li>场景壁纸使用高分屏自动 DPI 渲染，清晰度与视频壁纸一致。</li>
+                      </ul>
+                      <div class="pv-inline-code">node core/theme_engine.js --swap-we left 1234567890</div>
+                    </div>
+                  </div>
+                  <div class="pv-composer-wrap">
+                    <div class="pv-composer">
+                      <div class="pv-composer-input">随便问点什么，/ 可查看命令，@ 可添加上下文…</div>
+                      <div class="pv-composer-bar">
+                        <span class="pv-cbtn">＋</span>
+                        <span class="pv-cbtn">▣</span>
+                        <span class="pv-csel">Build <i>▾</i></span>
+                        <span class="pv-csel">DeepSeek-V4.1-Flash <i>▾</i></span>
+                        <span class="pv-csel">High <i>▾</i></span>
+                        <span class="pv-send">↑</span>
+                      </div>
+                    </div>
+                    <div class="pv-project-foot"><span class="pv-proj-ico small">默</span> opencode-theme <span class="pv-path">~/projects/opencode-theme</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="preview-foot">1280 × 800 等比缩放预览 · 修改仅影响预览，点击「应用到 OpenCode」后生效</div>
+            </div>
+          </div>
+
+          <div class="controls-col">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>壁纸调整</h3>
+                <span class="muted small">当前全屏壁纸</span>
+              </div>
+            <div class="field">
+              <label>亮度遮罩 <b id="dimVal">35%</b></label>
+              <input type="range" id="slotDim" min="0" max="1" step="0.01" />
+              <p class="hint">壁纸偏亮时提高遮罩，文字更清晰</p>
+            </div>
+            <div class="field">
+              <label>左右位置 <b id="posXVal">0%</b></label>
+              <input type="range" id="slotOffsetX" min="-50" max="50" step="1" />
+            </div>
+            <div class="field">
+              <label>上下位置 <b id="posYVal">0%</b></label>
+              <input type="range" id="slotOffsetY" min="-50" max="50" step="1" />
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>适配方式</span>
+                <select id="slotFit" class="text-input">
+                  <option value="cover">裁剪填充 cover</option>
+                  <option value="contain">完整显示 contain</option>
+                  <option value="fill">拉伸 fill</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>不透明度 <b id="opacityVal">100%</b></span>
+                <input type="range" id="slotOpacity" min="0" max="1" step="0.01" />
+              </label>
+            </div>
+            <div class="field">
+              <label>模糊 <b id="blurVal">0px</b></label>
+              <input type="range" id="slotBlur" min="0" max="40" step="1" />
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3>外观与性能</h3>
+              <span class="muted small">液态玻璃 / 场景清晰度</span>
+            </div>
+            <div class="field">
+              <label>强调色</label>
+              <div class="color-row">
+                <input type="color" id="accent" />
+                <input type="text" id="accentText" class="text-input mono" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field switch-field">
+              <span>液态玻璃 / 磨砂质感</span>
+              <input type="checkbox" id="glassEnabled" class="switch" />
+            </div>
+            <div class="field">
+              <label>玻璃模糊 <b id="glassBlurVal">20px</b></label>
+              <input type="range" id="glassBlur" min="0" max="60" step="1" />
+            </div>
+            <div class="field">
+              <label>玻璃不透明度 <b id="glassOpacityVal">42%</b></label>
+              <input type="range" id="glassOpacity" min="0.05" max="0.95" step="0.01" />
+            </div>
+            <div class="field-row three">
+              <label class="field">
+                <span>场景帧率</span>
+                <select id="sceneFps" class="text-input">
+                  <option value="15">15 FPS</option>
+                  <option value="24">24 FPS</option>
+                  <option value="30">30 FPS</option>
+                  <option value="45">45 FPS</option>
+                  <option value="60">60 FPS</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>渲染精度</span>
+                <select id="sceneDpr" class="text-input">
+                  <option value="0">自动（高清）</option>
+                  <option value="0.75">0.75x</option>
+                  <option value="1">1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>场景画质</span>
+                <select id="sceneQuality" class="text-input">
+                  <option value="low">低</option>
+                  <option value="balanced">均衡</option>
+                  <option value="high">高</option>
+                </select>
+              </label>
+            </div>
+            <p class="hint">默认「自动（高清）」会跟随屏幕 DPI 渲染，避免高分屏场景发糊；卡顿时可降低帧率或精度。</p>
+            <div class="divider-line"></div>
+            <div class="field">
+              <label>输入框圆角 <b id="radiusVal">16px</b></label>
+              <input type="range" id="radius" min="0" max="32" step="1" />
+            </div>
+            <div class="field switch-field">
+              <span>自定义字体</span>
+              <input type="checkbox" id="fontEnabled" class="switch" />
+            </div>
+            <div class="field">
+              <span>字体族</span>
+              <input type="text" id="fontFamily" class="text-input" spellcheck="false" />
+            </div>
+          </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 壁纸 ============ -->
+      <section class="page" id="page-wallpapers">
+        <header class="page-head">
+          <div>
+            <h2>壁纸</h2>
+            <p>挑选 Wallpaper Engine 动态壁纸或本地壁纸，点击「应用」先载入首页预览，精细调节后再应用到 OpenCode</p>
+          </div>
+          <button class="btn btn-small btn-secondary" id="btnScanWe">扫描 Wallpaper Engine</button>
+        </header>
+
+        <div class="wallpaper-toolbar">
+          <div class="seg-tabs" id="wpSourceTabs">
+            <button class="seg-btn active" data-source="we">Wallpaper Engine <span class="count" id="weCount">—</span></button>
+            <button class="seg-btn" data-source="local">本地壁纸 <span class="count" id="localCount">—</span></button>
+          </div>
+          <div class="toolbar-right">
+            <select id="wpCategory" class="text-input compact-select" title="分类"></select>
+            <select id="wpSort" class="text-input compact-select" title="排序"></select>
+            <input type="text" id="wpSearch" class="text-input search-input" placeholder="搜索标题 / 类型 / 标签…" spellcheck="false" />
+            <button class="btn btn-small btn-secondary" id="btnPickWallpapers">上传壁纸</button>
+          </div>
+        </div>
+        <input type="file" id="wallpaperInput" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" multiple hidden />
+
+        <div class="wp-panel" id="wePanel">
+          <div class="wp-hint" id="weHint">正在读取 Wallpaper Engine 库…</div>
+          <div class="wp-grid" id="weGrid"></div>
+        </div>
+
+        <div class="wp-panel hidden" id="localPanel">
+          <div class="url-row">
+            <input type="text" id="wallpaperUrl" class="text-input" placeholder="粘贴图片或视频直链 https://…" spellcheck="false" />
+            <button class="btn btn-small btn-secondary" id="btnUrlImport">链接导入</button>
+          </div>
+          <div class="dropzone" id="dropzone">拖拽图片 / 视频到这里上传，或点击右上角「上传壁纸」</div>
+          <div class="wp-grid" id="wallpaperGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ 预设 ============ -->
+      <section class="page" id="page-presets">
+        <header class="page-head">
+          <div>
+            <h2>预设</h2>
+            <p>保存当前壁纸与外观配置，一键切换或导出分享</p>
+          </div>
+        </header>
+        <section class="panel preset-panel">
+          <div class="preset-save">
+            <input type="text" id="presetName" class="text-input" placeholder="预设名称，例如：樱花之夜" maxlength="60" />
+            <button class="btn btn-primary" id="btnSavePreset">保存当前</button>
+            <button class="btn btn-secondary" id="btnImportPreset">导入预设文件</button>
+            <input type="file" id="presetInput" accept=".json,application/json" hidden />
+          </div>
+          <div class="preset-list" id="presetList"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toasts"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

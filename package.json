@@ -1,0 +1,29 @@
+{
+  "name": "opencode-theme",
+  "version": "1.6.2",
+  "description": "Anime-style theme injector & Studio workbench for OpenCode Desktop (5 wallpaper slots, video wallpapers, liquid glass, presets)",
+  "type": "commonjs",
+  "main": "core/theme_engine.js",
+  "bin": {
+    "opencode-theme": "core/theme_engine.js"
+  },
+  "scripts": {
+    "test": "node --test dev/tests/core.test.js",
+    "build-exe": "node dev/scripts/build-exe.js",
+    "build-release": "node dev/scripts/build-release.js",
+    "status": "node core/theme_engine.js --status",
+    "install-theme": "node core/theme_engine.js --install",
+    "reapply": "node core/theme_engine.js --reapply",
+    "restore": "node core/theme_engine.js --restore-original",
+    "uninstall": "node core/theme_engine.js --uninstall-completely",
+    "studio": "node core/theme_engine.js --studio",
+    "server": "node core/theme_engine.js --start-media-server"
+  },
+  "dependencies": {
+    "@electron/asar": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "MIT"
+}

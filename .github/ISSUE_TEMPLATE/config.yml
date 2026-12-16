@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 下载最新版本 / Download latest release
+    url: https://github.com/krantjohn/opencode-theme/releases/latest
+    about: 下载零依赖发行包 OpenCodeThemeStudio-win-x64.zip
