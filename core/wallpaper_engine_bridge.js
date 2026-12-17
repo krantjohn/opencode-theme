@@ -179,6 +179,8 @@ function writeWeIndex(scan) {
       previewPath: item.previewPath || null,
       file: item.file || '',
       stamp: item.stamp,
+      addedAt: item.addedAt || 0,
+      size: item.size || 0,
       tags: item.tags,
     };
   }
@@ -267,6 +269,21 @@ function scanWorkshopItems(options = {}) {
         kind = 'preview';
       }
       const stamp = [fileStamp(sourcePath), fileStamp(previewPath), fileStamp(path.join(dir, 'project.json'))].join('+');
+      let addedAt = 0;
+      try {
+        const dst = fs.statSync(dir);
+        addedAt = Math.round(dst.birthtimeMs || dst.mtimeMs || 0);
+      } catch {
+        /* ignore */
+      }
+      let size = 0;
+      if (sourcePath) {
+        try {
+          size = fs.statSync(sourcePath).size;
+        } catch {
+          /* ignore */
+        }
+      }
       items.push({
         id,
         title: project.title || `Workshop ${entry.name}`,
@@ -283,6 +300,8 @@ function scanWorkshopItems(options = {}) {
         description: project.description || '',
         file: typeof project.file === 'string' ? project.file : '',
         stamp,
+        addedAt,
+        size,
       });
     }
   }
@@ -310,6 +329,8 @@ async function listWallpaperEngineWallpapers(options = {}) {
       previewPath: item.previewPath,
       tags: item.tags,
       stamp: item.stamp,
+      addedAt: item.addedAt || 0,
+      size: item.size || 0,
     })),
   };
 }

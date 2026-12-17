@@ -20,6 +20,7 @@
     query: '',
     wpCategory: 'all',
     wpSort: 'default',
+    wallpaperScroll: 0,
     draft: null,
     dirty: false,
     busy: false,
@@ -203,6 +204,10 @@
 
   function switchPage(page) {
     if (!PAGES.includes(page)) page = 'home';
+    const prev = state.page;
+    if (prev === 'wallpapers' && page !== 'wallpapers') {
+      state.wallpaperScroll = window.scrollY || document.documentElement.scrollTop || 0;
+    }
     state.page = page;
     $$('#mainNav .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
     PAGES.forEach((p) => $('#page-' + p).classList.toggle('active', p === page));
@@ -210,8 +215,17 @@
       if (!state.weLoaded && !state.weLoading) loadWe(false, false);
       renderWe();
       renderLocal();
+      const restoreY = Number(state.wallpaperScroll) || 0;
+      requestAnimationFrame(() => {
+        if (state.page === 'wallpapers') window.scrollTo(0, restoreY);
+      });
     }
-    if (page === 'home') applyPreview();
+    if (page === 'home') {
+      applyPreview();
+      if (prev !== 'home') window.scrollTo(0, 0);
+    } else if (page === 'presets' && prev !== 'presets') {
+      window.scrollTo(0, 0);
+    }
     setPreviewActive(previewShouldRun());
     try {
       history.replaceState(null, '', '#' + page);
@@ -630,6 +644,10 @@
     if (state.wpSort === 'title-asc') items.sort((a, b) => String(a.title).localeCompare(String(b.title), 'zh-CN'));
     else if (state.wpSort === 'title-desc') items.sort((a, b) => String(b.title).localeCompare(String(a.title), 'zh-CN'));
     else if (state.wpSort === 'type') items.sort((a, b) => String(a.kind || '').localeCompare(String(b.kind || '')) || String(a.title).localeCompare(String(b.title), 'zh-CN'));
+    else if (state.wpSort === 'added-desc') items.sort((a, b) => (Number(b.addedAt) || 0) - (Number(a.addedAt) || 0) || String(a.title).localeCompare(String(b.title), 'zh-CN'));
+    else if (state.wpSort === 'added-asc') items.sort((a, b) => (Number(a.addedAt) || 0) - (Number(b.addedAt) || 0) || String(a.title).localeCompare(String(b.title), 'zh-CN'));
+    else if (state.wpSort === 'size-desc') items.sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0) || String(a.title).localeCompare(String(b.title), 'zh-CN'));
+    else if (state.wpSort === 'size-asc') items.sort((a, b) => (Number(a.size) || 0) - (Number(b.size) || 0) || String(a.title).localeCompare(String(b.title), 'zh-CN'));
     const filtered = Boolean(q) || state.wpCategory !== 'all' || state.wpSort !== 'default';
     if (count) count.textContent = filtered ? `${items.length}/${data.count}` : String(data.count);
     if (hint) hint.textContent = `共 ${data.count} 个 Wallpaper Engine 项目${filtered ? ` · 当前显示 ${items.length} 个` : ''} · 点击「应用」即可铺满 OpenCode 全屏`;
@@ -695,7 +713,9 @@
     if (state.wpCategory === 'image') items = items.filter((w) => w.kind !== 'video');
     else if (state.wpCategory === 'video') items = items.filter((w) => w.kind === 'video');
     if (state.wpSort === 'name-asc') items.sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh-CN'));
+    else if (state.wpSort === 'name-desc') items.sort((a, b) => String(b.name).localeCompare(String(a.name), 'zh-CN'));
     else if (state.wpSort === 'size-desc') items.sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0));
+    else if (state.wpSort === 'size-asc') items.sort((a, b) => (Number(a.size) || 0) - (Number(b.size) || 0));
     const filtered = Boolean(q) || state.wpCategory !== 'all' || state.wpSort !== 'default';
     if (count) count.textContent = filtered ? `${items.length}/${all.length}` : String(all.length);
     if (!items.length) {
@@ -739,8 +759,23 @@
       ? [['all', '全部分类'], ['scene', '场景'], ['video', '视频'], ['preview', '预览图'], ['other', '其他']]
       : [['all', '全部类型'], ['image', '图片'], ['video', '视频']];
     const sorts = isWe
-      ? [['default', '默认排序'], ['title-asc', '标题 A → Z'], ['title-desc', '标题 Z → A'], ['type', '按类型']]
-      : [['default', '最近添加'], ['name-asc', '名称 A → Z'], ['size-desc', '大小（大 → 小）']];
+      ? [
+          ['default', '默认排序'],
+          ['title-asc', '标题 A → Z'],
+          ['title-desc', '标题 Z → A'],
+          ['type', '按类型'],
+          ['added-desc', '下载时间（新 → 旧）'],
+          ['added-asc', '下载时间（旧 → 新）'],
+          ['size-desc', '文件大小（大 → 小）'],
+          ['size-asc', '文件大小（小 → 大）'],
+        ]
+      : [
+          ['default', '最近添加'],
+          ['name-asc', '名称 A → Z'],
+          ['name-desc', '名称 Z → A'],
+          ['size-desc', '大小（大 → 小）'],
+          ['size-asc', '大小（小 → 大）'],
+        ];
     cat.innerHTML = cats.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
     sort.innerHTML = sorts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
     if (!cats.some(([v]) => v === state.wpCategory)) state.wpCategory = 'all';

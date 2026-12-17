@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const VERSION = '1.6.2';
+const VERSION = '1.7.0';
 const PORTS = { cdp: 8324, media: 8325, studio: 8326 };
 const CONFIG_SCHEMA_VERSION = 3;
 const PREFERRED_SAMPLES = ['sakura-night.svg', 'starry-sky.svg', 'cyber-neon.svg', 'aurora.svg'];

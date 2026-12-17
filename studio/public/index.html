@@ -9,43 +9,44 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar">
+    <header class="topbar">
       <div class="brand">
         <div class="brand-icon"><img src="/icon.png" alt="OpenCode Theme" /></div>
         <div class="brand-text">
           <h1>OpenCode Theme</h1>
-          <span>Studio · <em>v1.6.2</em></span>
+          <span>Studio · <em>v1.7.0</em></span>
         </div>
       </div>
 
       <nav class="nav" id="mainNav">
-        <button class="nav-item active" data-page="home">
+        <button class="nav-item active" data-page="home" title="实时预览与调整">
           <span class="nav-ico">◈</span>
           <span class="nav-label">首页<small>实时预览与调整</small></span>
         </button>
-        <button class="nav-item" data-page="wallpapers">
+        <button class="nav-item" data-page="wallpapers" title="Wallpaper Engine / 本地壁纸">
           <span class="nav-ico">▦</span>
           <span class="nav-label">壁纸<small>Wallpaper Engine / 本地</small></span>
         </button>
-        <button class="nav-item" data-page="presets">
+        <button class="nav-item" data-page="presets" title="保存 / 应用 / 导入导出">
           <span class="nav-ico">❏</span>
           <span class="nav-label">预设<small>保存 / 应用 / 导入导出</small></span>
         </button>
       </nav>
 
-      <div class="sidebar-foot">
+      <div class="topbar-right">
         <div class="status-card">
-          <div class="status-line"><span class="status-dot" id="statusDot"></span><span id="statusText">检测中…</span></div>
-          <div class="status-sub" id="statusSub">正在读取 OpenCode 状态</div>
+          <span class="status-dot" id="statusDot"></span>
+          <div class="status-text">
+            <span id="statusText">检测中…</span>
+            <span class="status-sub" id="statusSub">正在读取 OpenCode 状态</span>
+          </div>
         </div>
-        <button class="btn btn-primary btn-block" id="btnInstall">注入到 OpenCode</button>
-        <div class="foot-actions">
-          <button class="btn btn-small btn-ghost" id="btnRestore">恢复原版</button>
-          <button class="btn btn-small btn-ghost" id="btnUninstall">彻底卸载</button>
-        </div>
+        <button class="btn btn-primary" id="btnInstall">注入到 OpenCode</button>
+        <button class="btn btn-small btn-ghost" id="btnRestore">恢复原版</button>
+        <button class="btn btn-small btn-ghost" id="btnUninstall">彻底卸载</button>
         <button class="link-btn" id="btnOpenConfig">打开配置目录</button>
       </div>
-    </aside>
+    </header>
 
     <main class="content">
       <!-- ============ 首页 ============ -->
@@ -161,9 +162,9 @@
               <label class="field">
                 <span>适配方式</span>
                 <select id="slotFit" class="text-input">
-                  <option value="cover">裁剪填充 cover</option>
-                  <option value="contain">完整显示 contain</option>
-                  <option value="fill">拉伸 fill</option>
+                  <option value="cover">裁剪填充</option>
+                  <option value="contain">完整显示</option>
+                  <option value="fill">拉伸填充</option>
                 </select>
               </label>
               <label class="field">

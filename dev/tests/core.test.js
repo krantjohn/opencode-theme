@@ -569,6 +569,8 @@ test('wallpaper engine bridge: TTL cache, force refresh and fake Steam library',
     assert.equal(scene.kind, 'scene');
     assert.equal(scene.supported, true);
     assert.deepEqual(video.tags, ['anime']);
+    assert.ok(video.addedAt > 0, 'workshop item exposes download timestamp');
+    assert.ok(video.size > 0, 'workshop item exposes source size');
 
     // Scene item binds natively without copying huge workshop files into the wallpaper library.
     const wallpapersBefore = fs.readdirSync(engine.getWallpapersDir()).sort();
@@ -700,7 +702,10 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     const iconRes = await fetch(`${base}/icon.png`);
     assert.equal(iconRes.status, 200);
     assert.match(iconRes.headers.get('content-type'), /image\/png/);
-    assert.match(html, /v1\.6\.2/);
+    assert.match(html, /v1\.7\.0/);
+    assert.match(html, /class="topbar"/);
+    assert.doesNotMatch(html, /class="sidebar"/);
+    assert.match(html, /class="brand-icon"><img src="\/icon\.png"/);
     assert.doesNotMatch(html, /id="fxPetals"|id="btnRandom"/);
 
     const js = await fetch(`${base}/app.js`);
@@ -710,9 +715,15 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     assert.match(jsSrc, /no-blur/);
     assert.match(jsSrc, /sceneDpr === 0 \? '1'/);
     assert.match(jsSrc, /previewShouldRun/);
+    assert.match(jsSrc, /wallpaperScroll/);
+    assert.match(jsSrc, /added-desc/);
+    assert.match(jsSrc, /size-asc/);
+    assert.match(jsSrc, /name-desc/);
     const cssRes = await fetch(`${base}/style.css`);
     const studioCss = await cssRes.text();
     assert.match(studioCss, /\.preview-window\.no-blur \.pv-sidebar/);
+    assert.match(studioCss, /grid-template-columns: minmax\(0, 1fr\) 310px/);
+    assert.match(studioCss, /\.topbar \{/);
     assert.doesNotMatch(studioCss, /\.panel \{[^}]*backdrop-filter/);
 
     const themeRes = await (await fetch(`${base}/api/theme`)).json();
