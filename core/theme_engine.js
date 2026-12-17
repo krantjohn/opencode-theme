@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const VERSION = '1.8.1';
+const VERSION = '1.9.0';
 const PORTS = { cdp: 8324, media: 8325, studio: 8326 };
 const CONFIG_SCHEMA_VERSION = 3;
 const PREFERRED_SAMPLES = ['sakura-night.svg', 'starry-sky.svg', 'cyber-neon.svg', 'aurora.svg'];
@@ -135,6 +135,7 @@ function defaultConfig(sampleNames = []) {
     schema: CONFIG_SCHEMA_VERSION,
     active: true,
     revision: Date.now(),
+    localization: { zh: true },
     theme: {
       accent: '#ff7eb6',
       accent2: '#8b5cf6',
@@ -192,6 +193,7 @@ function normalizeConfig(raw, fallback) {
   const fontSrc = themeSrc.font && typeof themeSrc.font === 'object' ? themeSrc.font : {};
   const effectsSrc = themeSrc.effects && typeof themeSrc.effects === 'object' ? themeSrc.effects : {};
   const perfSrc = themeSrc.performance && typeof themeSrc.performance === 'object' ? themeSrc.performance : {};
+  const locSrc = src.localization && typeof src.localization === 'object' ? src.localization : {};
   const slotsSrc = src.slots && typeof src.slots === 'object' ? src.slots : {};
   // Schema 3: one fullscreen wallpaper (left) + frosted glass regions; migrate old per-slot samples and 1x/45fps scene settings.
   const legacySchema = src.schema !== undefined && Number(src.schema) < CONFIG_SCHEMA_VERSION;
@@ -208,6 +210,9 @@ function normalizeConfig(raw, fallback) {
     schema: CONFIG_SCHEMA_VERSION,
     active: src.active === undefined ? base.active : Boolean(src.active),
     revision: Number.isFinite(Number(src.revision)) ? Number(src.revision) : Date.now(),
+    localization: {
+      zh: locSrc.zh === undefined ? base.localization.zh : Boolean(locSrc.zh),
+    },
     theme: {
       accent: safeColor(themeSrc.accent, base.theme.accent),
       accent2: safeColor(themeSrc.accent2, base.theme.accent2),
@@ -901,6 +906,14 @@ function setTheme(patch) {
   return saveConfig(next);
 }
 
+function setLocalization(patch) {
+  const config = loadConfig();
+  const next = JSON.parse(JSON.stringify(config));
+  const src = patch && typeof patch === 'object' ? patch : {};
+  if (src.zh !== undefined) next.localization.zh = parseBool(src.zh);
+  return saveConfig(next);
+}
+
 function resetSlot(slot) {
   if (!SLOT_KEYS.includes(slot)) throw new Error(`未知槽位: ${slot}`);
   const config = loadConfig();
@@ -1054,6 +1067,7 @@ function printHelp() {
   --clear-slot <slot>              清除槽位壁纸
   --set-slot <slot> key=value ...  修改槽位参数 (fit, position, offsetX, offsetY, opacity, dim, blur, enabled)
   --set-theme key=value ...        修改主题参数 (accent, accent2, radius, glass.blur, performance.sceneFps, performance.sceneDpr=0 自动高清, ...)
+  --set-localization zh=on|off     打开或关闭设置页中文汉化
   --reset-all                      恢复默认主题配置
   --list-slots                     列出槽位状态
   --list-wallpapers                列出壁纸库
@@ -1199,6 +1213,13 @@ async function main(argv) {
     console.log(`已更新主题: ${JSON.stringify(patch)}`);
     return;
   }
+  if (has('--set-localization')) {
+    args.splice(args.indexOf('--set-localization'), 1);
+    const patch = parseKeyValues(rest());
+    setLocalization(patch);
+    console.log(`已更新设置页汉化: ${JSON.stringify(patch)}`);
+    return;
+  }
   if (has('--reset-all')) {
     resetAll();
     console.log('已恢复默认主题配置');
@@ -1289,6 +1310,7 @@ module.exports = {
   swapWallpaper,
   clearSlot,
   setTheme,
+  setLocalization,
   resetSlot,
   resetAll,
   savePreset,

@@ -2,6 +2,13 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。完整说明与截图见 [README.md](README.md)。
 
+## [1.9.0] - 2026-12-18
+
+### Added
+- 新增「设置页中文汉化」可选开关（默认开启）：补全 OpenCode 设置页中官方缺失的中文翻译，覆盖偏好设置、实验功能、模型角色、密钥、标题生成模型、配对、浏览器设置、快捷键命令与更新设置等。
+- 汉化仅作用于设置页（含设置页弹出的对话框），不修改聊天内容、模型 / 提供商 / 插件名称；支持在 Studio 首页开关或 CLI `--set-localization zh=on|off`，配置热更新即时生效 / 还原。
+- 新增 `localization.zh` 配置项，随预设保存与导入。
+
 ## [1.8.1] - 2026-12-17
 
 ### Changed

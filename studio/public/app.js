@@ -336,6 +336,9 @@
     $('#glassEnabled').checked = Boolean(t.glass.enabled);
     $('#fontEnabled').checked = Boolean(t.font.enabled);
     setVal('#fontFamily', t.font.family || '');
+    const cfgLoc = activeConfig().localization || {};
+    const zhBox = $('#zhLocalization');
+    if (zhBox) zhBox.checked = cfgLoc.zh !== false;
     const perf = scenePerf();
     setVal('#sceneFps', String(perf.sceneFps));
     setVal('#sceneDpr', String(perf.sceneDpr));
@@ -1218,6 +1221,11 @@
       const v = e.target.value.trim();
       if (!v) return;
       activeConfig().theme.font.family = v;
+      markDirty();
+    });
+    $('#zhLocalization').addEventListener('change', (e) => {
+      const cfg = activeConfig();
+      cfg.localization = Object.assign({}, cfg.localization, { zh: e.target.checked });
       markDirty();
     });
     $('#sceneFps').addEventListener('change', (e) => {

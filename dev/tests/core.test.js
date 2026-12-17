@@ -79,7 +79,11 @@ test('engine: config, CSS generation, slot and theme updates', () => {
   assert.equal(config.theme.performance.sceneDpr, 0);
   assert.equal(config.theme.glass.border, false);
   assert.equal(config.theme.glass.glow, false);
+  assert.deepEqual(config.localization, { zh: true });
   assert.equal(require('../../package.json').version, engine.VERSION);
+  assert.equal(engine.normalizeConfig({ schema: 3, localization: { zh: false } }).localization.zh, false);
+  assert.equal(engine.setLocalization({ zh: false }).localization.zh, false);
+  assert.equal(engine.setLocalization({ zh: true }).localization.zh, true);
 
   // Legacy schema 1/2 configs keep the main wallpaper but drop extra per-slot sample images and old blurry/laggy scene settings.
   const migrated = engine.normalizeConfig({
@@ -509,6 +513,15 @@ test('preload injector source: sandbox-safe fullscreen wallpaper layer', () => {
   assert.ok(src.includes('disableRemotePlayback'));
   assert.ok(src.includes("document.visibilityState === 'hidden'"));
   assert.ok(src.includes('!state.es || !state.connected'));
+  // Optional Chinese localization for settings: dictionary + live toggle + microtask scanning.
+  assert.ok(src.includes('var ZH_DICT = '));
+  assert.ok(src.includes('标题生成模型'));
+  assert.ok(src.includes('settings-screen'));
+  assert.ok(src.includes('applyLocalization'));
+  assert.ok(src.includes('translateTextNode'));
+  assert.ok(src.includes('MutationObserver'));
+  assert.ok(src.includes('queueMicrotask'));
+  assert.ok(src.includes('localization.zh === false'));
   // The source itself must parse as a standalone script.
   assert.doesNotThrow(() => new Function(src));
 });
@@ -717,7 +730,9 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     const iconRes = await fetch(`${base}/icon.png`);
     assert.equal(iconRes.status, 200);
     assert.match(iconRes.headers.get('content-type'), /image\/png/);
-    assert.match(html, /v1\.8\.1/);
+    assert.match(html, /v1\.9\.0/);
+    assert.match(html, /id="zhLocalization"/);
+    assert.match(html, /设置页中文汉化/);
     assert.match(html, /class="topbar"/);
     assert.doesNotMatch(html, /class="sidebar"/);
     assert.match(html, /class="brand-icon"><img src="\/icon\.png"/);
@@ -738,6 +753,8 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     assert.match(jsSrc, /width="320" height="200"/);
     assert.match(jsSrc, /thumbDrawn/);
     assert.match(jsSrc, /rootMargin: '400px 0px'/);
+    assert.match(jsSrc, /#zhLocalization/);
+    assert.match(jsSrc, /localization = Object\.assign/);
     const cssRes = await fetch(`${base}/style.css`);
     const studioCss = await cssRes.text();
     assert.match(studioCss, /\.preview-window\.no-blur \.pv-sidebar/);
@@ -804,6 +821,7 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     draftConfig.theme.radius = 24;
     draftConfig.theme.glass.border = false;
     draftConfig.theme.glass.glow = false;
+    draftConfig.localization = { zh: false };
     const appliedDraft = await (
       await fetch(`${base}/api/apply-config`, {
         method: 'POST',
@@ -818,6 +836,8 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     assert.equal(appliedDraft.config.theme.radius, 24);
     assert.equal(appliedDraft.config.theme.glass.border, false);
     assert.equal(appliedDraft.config.theme.glass.glow, false);
+    assert.equal(appliedDraft.config.localization.zh, false);
+    assert.equal(engine.setLocalization({ zh: true }).localization.zh, true);
     const badApply = await fetch(`${base}/api/apply-config`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
     assert.equal(badApply.status, 400);
 
@@ -943,6 +963,12 @@ test('CLI: help and list-slots produce valid output', () => {
   const parsed = JSON.parse(slots.stdout);
   assert.equal(parsed.length, 5);
   assert.ok(parsed.some((s) => s.slot === 'left' && s.wallpaper === 'cyber-neon.svg'));
+  const zhOff = spawnSync(process.execPath, [path.join(ROOT, 'core', 'theme_engine.js'), '--set-localization', 'zh=off'], { encoding: 'utf8', env });
+  assert.equal(zhOff.status, 0, zhOff.stderr);
+  assert.equal(engine.loadConfig().localization.zh, false);
+  const zhOn = spawnSync(process.execPath, [path.join(ROOT, 'core', 'theme_engine.js'), '--set-localization', 'zh=on'], { encoding: 'utf8', env });
+  assert.equal(zhOn.status, 0, zhOn.stderr);
+  assert.equal(engine.loadConfig().localization.zh, true);
 });
 
 test('engine: resetAll prefers bundled samples even after uploads', () => {

@@ -32,6 +32,7 @@
 - **壁纸微调**：亮度遮罩、上下 / 左右位置、适配方式（cover / contain / fill）、不透明度、模糊，全部先在 Studio 预览再应用。
 - **外观与性能**：强调色 / 辅助色、输入框圆角、自定义字体、场景帧率（默认 30 FPS）、渲染精度（自动高清 / 1x / 2x）、画质档位（低 / 均衡 / 高）。
 - **预设**：保存、应用、删除、导出为 `.opencode-theme.json`（内嵌本地壁纸）以及导入。
+- **设置页中文汉化**：可选开关（默认开启），自动补齐 OpenCode 设置页里官方未翻译的英文（实验功能、模型角色、密钥、标题生成模型、配对 / 浏览器设置、快捷键命令等）；只作用于设置页，不改聊天内容、模型名和提供商名，可随时关闭。
 - **安全可靠**：注入前自动备份官方 `app.asar` 为 `app.asar.orig.bak`，恢复时逐字节还原；OpenCode 更新覆盖后支持重新注入；OpenCode 运行中不会静默杀进程。
 - **实时热更新**：媒体服务通过 SSE + 轮询推送主题变化，改颜色、位置、遮罩、换壁纸后立即生效，无需重启。
 - **低开销**：预览图优先显示、视频 / 场景在隐藏或切走时自动暂停、场景渲染隔离在 iframe 中、preload 样式签名缓存避免重复写 DOM。
@@ -122,6 +123,7 @@ node core/theme_engine.js --uninstall-completely
 node core/theme_engine.js --swap left "D:\Pictures\sakura.mp4" --dim 0.35 --fit cover
 node core/theme_engine.js --set-slot left dim=0.5 offsetX=10 offsetY=-8 opacity=0.9
 node core/theme_engine.js --set-theme accent=#ff7eb6 radius=18 glass.blur=12 performance.sceneFps=30
+node core/theme_engine.js --set-localization zh=on   # 设置页中文汉化开关（zh=off 关闭）
 
 # Wallpaper Engine（不复制文件）
 node core/theme_engine.js --list-we
@@ -168,6 +170,9 @@ node core/theme_engine.js --studio [--no-open]
 **壁纸太亮看不清字？**
 在首页提高「亮度遮罩」或「玻璃不透明度」，也可以更换较暗的壁纸。
 
+**设置页还有英文？**
+在首页右侧打开「设置页中文汉化」并点击「应用到 OpenCode」；默认已开启。模型名、提供商名、插件名和快捷键本身保持原文。若刚更新到新版本，需要重启一次 OpenCode 加载新的 preload。
+
 **如何彻底还原？**
 Studio 左侧「恢复原版」只还原 `app.asar` 并保留配置；「彻底卸载」会还原原版并删除配置、壁纸和预设。
 
@@ -180,6 +185,7 @@ Studio 左侧「恢复原版」只还原 `app.asar` 并保留配置；「彻底�
 - 仅正式支持 **Windows 10 / 11 x64**；macOS / Linux 未实机验证。
 - Wallpaper Engine **网页（Web）类型** 壁纸暂不支持（安全与性能考虑），视频与场景已原生支持。
 - 未实现多壁纸轮播、定时切换、自动视频封面抽取。
+- 设置页汉化基于内置词典补全官方缺失翻译，仅覆盖设置界面文案；模型、提供商、插件等专有名称保持原文，OpenCode 大版本更新后可能需要补充新词条。
 - 需要本机已安装对应字体才能使用自定义字体。
 - 本项目仅读取本机已安装的 Wallpaper Engine 创意工坊文件，不包含其任何官方素材；`webwallgl` 以 MIT License 使用（见 `core/vendor/webwallgl.LICENSE`）。
 
