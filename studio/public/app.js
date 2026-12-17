@@ -213,8 +213,10 @@
     PAGES.forEach((p) => $('#page-' + p).classList.toggle('active', p === page));
     if (page === 'wallpapers') {
       if (!state.weLoaded && !state.weLoading) loadWe(false, false);
-      renderWe();
-      renderLocal();
+      const weGrid = $('#weGrid');
+      const localGrid = $('#wallpaperGrid');
+      if (!weGrid || !weGrid.children.length) renderWe();
+      if (!localGrid || !localGrid.children.length) renderLocal();
       const restoreY = Number(state.wallpaperScroll) || 0;
       requestAnimationFrame(() => {
         if (state.page === 'wallpapers') window.scrollTo(0, restoreY);
@@ -623,6 +625,10 @@
     const hint = $('#weHint');
     const count = $('#weCount');
     if (!grid) return;
+    if (grid.__octThumbObserver) {
+      try { grid.__octThumbObserver.disconnect(); } catch { /* ignore */ }
+      grid.__octThumbObserver = null;
+    }
     const data = state.we;
     if (!data) {
       if (count) count.textContent = '—';
@@ -666,7 +672,7 @@
         return `
         <div class="wp-card ${item.supported ? '' : 'wp-unsupported'} ${isCurrent ? 'active' : ''}" data-id="${esc(item.id)}">
           <div class="wp-thumb">
-            <canvas class="wp-thumb-canvas" width="480" height="300" data-thumb-src="${esc(thumbSrc)}"></canvas>
+            <canvas class="wp-thumb-canvas" width="320" height="200" data-thumb-src="${esc(thumbSrc)}"></canvas>
             <span class="wp-badge ${badgeClass}">${esc(kindLabel)}</span>
             ${isCurrent ? '<span class="wp-current">当前使用</span>' : ''}
           </div>
@@ -683,24 +689,59 @@
     hydrateStaticThumbs(grid);
   }
 
+  function drawStaticThumb(canvas) {
+    if (!canvas || canvas.dataset.thumbDrawn === '1') return;
+    const src = canvas.dataset.thumbSrc;
+    if (!src) return;
+    if (!canvas.width || !canvas.height) {
+      canvas.width = 320;
+      canvas.height = 200;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (!canvas.isConnected || !canvas.width || !canvas.height || !img.naturalWidth || !img.naturalHeight) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      canvas.dataset.thumbDrawn = '1';
+    };
+    img.onerror = () => { delete canvas.dataset.thumbDrawn; };
+    img.src = src;
+  }
+
   function hydrateStaticThumbs(root) {
-    // Draw only the first frame of preview GIFs onto canvas: static thumbnails, no animated GIF decode cost.
-    root.querySelectorAll('canvas[data-thumb-src]').forEach((canvas) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        if (!canvas.isConnected || !img.naturalWidth || !img.naturalHeight) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        const W = canvas.width;
-        const H = canvas.height;
-        const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-        const w = img.naturalWidth * scale;
-        const h = img.naturalHeight * scale;
-        ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-      };
-      img.src = canvas.dataset.thumbSrc;
-    });
+    // Draw only the first frame of preview GIFs onto a small canvas, and only while near the viewport.
+    // Offscreen canvases are resized to 0 so their backing stores are released (150 thumbnails used to hold ~85MB).
+    if (root.__octThumbObserver) {
+      try { root.__octThumbObserver.disconnect(); } catch { /* ignore */ }
+      root.__octThumbObserver = null;
+    }
+    const canvases = Array.from(root.querySelectorAll('canvas[data-thumb-src]'));
+    if (!canvases.length) return;
+    if (typeof IntersectionObserver !== 'function') {
+      canvases.forEach(drawStaticThumb);
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const canvas = entry.target;
+        if (entry.isIntersecting) {
+          drawStaticThumb(canvas);
+        } else if (canvas.dataset.thumbDrawn === '1') {
+          canvas.width = 0;
+          canvas.height = 0;
+          delete canvas.dataset.thumbDrawn;
+        }
+      });
+    }, { rootMargin: '400px 0px' });
+    root.__octThumbObserver = io;
+    canvases.forEach((canvas) => io.observe(canvas));
   }
 
   function renderLocal() {
@@ -729,7 +770,7 @@
         const url = wallpaperUrl(w.name);
         const media = w.kind === 'video'
           ? `<video src="${url}" muted loop playsinline preload="metadata"></video>`
-          : `<img src="${url}" alt="" loading="lazy" draggable="false" />`;
+          : `<img src="${url}" alt="" loading="lazy" decoding="async" draggable="false" />`;
         return `
         <div class="wp-card ${isCurrent ? 'active' : ''}" data-name="${esc(w.name)}">
           <div class="wp-thumb">

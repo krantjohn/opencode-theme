@@ -136,6 +136,11 @@ test('engine: config, CSS generation, slot and theme updates', () => {
   assert.match(css, /\[data-slot="vertical-tabs-mount"\] \[data-titlebar-tab-action\]\[data-state="pressed"\]/);
   assert.match(css, /\[data-testid="settings-screen"\] \.settings-tab-header/);
   assert.match(css, /\[data-testid="settings-screen"\] \.bg-v2-background-bg-base/);
+  assert.match(css, /settings-tab-header::before/);
+  assert.match(css, /interface-mode-option/);
+  assert.match(css, /data-slot="automations-panel"/);
+  assert.match(css, /data-component="home-session-search-panel"/);
+  assert.match(css, /home-session-group-header/);
   assert.match(css, /linear-gradient\(135deg, rgba\(32, 30, 56/);
   assert.doesNotMatch(css, /oct-petals-fall/);
   assert.match(css, /radial-gradient\(ellipse at center/);
@@ -494,6 +499,10 @@ test('preload injector source: sandbox-safe fullscreen wallpaper layer', () => {
   assert.ok(src.includes('/we/preview/'));
   assert.ok(src.includes('oct-scene-cmd'));
   assert.ok(src.includes('localAssets=lazy'));
+  assert.ok(src.includes("removeAttribute('src')"));
+  assert.ok(src.includes('disableRemotePlayback'));
+  assert.ok(src.includes("document.visibilityState === 'hidden'"));
+  assert.ok(src.includes('!state.es || !state.connected'));
   // The source itself must parse as a standalone script.
   assert.doesNotThrow(() => new Function(src));
 });
@@ -702,7 +711,7 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     const iconRes = await fetch(`${base}/icon.png`);
     assert.equal(iconRes.status, 200);
     assert.match(iconRes.headers.get('content-type'), /image\/png/);
-    assert.match(html, /v1\.7\.0/);
+    assert.match(html, /v1\.8\.0/);
     assert.match(html, /class="topbar"/);
     assert.doesNotMatch(html, /class="sidebar"/);
     assert.match(html, /class="brand-icon"><img src="\/icon\.png"/);
@@ -719,6 +728,10 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     assert.match(jsSrc, /added-desc/);
     assert.match(jsSrc, /size-asc/);
     assert.match(jsSrc, /name-desc/);
+    assert.match(jsSrc, /IntersectionObserver/);
+    assert.match(jsSrc, /width="320" height="200"/);
+    assert.match(jsSrc, /thumbDrawn/);
+    assert.match(jsSrc, /rootMargin: '400px 0px'/);
     const cssRes = await fetch(`${base}/style.css`);
     const studioCss = await cssRes.text();
     assert.match(studioCss, /\.preview-window\.no-blur \.pv-sidebar/);

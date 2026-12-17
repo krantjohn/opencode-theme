@@ -253,6 +253,7 @@
       video.playsInline = true;
       video.preload = 'auto';
       video.disablePictureInPicture = true;
+      video.disableRemotePlayback = true;
       video.setAttribute('muted', '');
       video.setAttribute('playsinline', '');
       video.setAttribute('loop', '');
@@ -348,6 +349,7 @@
         video.playsInline = true;
         video.preload = 'auto';
         video.disablePictureInPicture = true;
+        video.disableRemotePlayback = true;
         video.setAttribute('muted', '');
         video.setAttribute('playsinline', '');
         video.setAttribute('loop', '');
@@ -373,6 +375,15 @@
       v.dataset.octWanted = '0';
       safe(function () {
         v.pause();
+        // Release the decoder / buffered frames as soon as a layer is replaced or removed.
+        v.removeAttribute('src');
+        if (typeof v.load === 'function') v.load();
+      });
+    }
+    if (layer.__octIframe) {
+      postScene(layer.__octIframe, 'pause');
+      safe(function () {
+        try { layer.__octIframe.src = 'about:blank'; } catch (e) {}
       });
     }
     if (layer.__octCleanup) safe(layer.__octCleanup);
@@ -544,17 +555,25 @@
     applyCss(state.css);
     safe(sync);
     state.ensureTimer = setInterval(function () {
+      if (document.visibilityState === 'hidden') return;
       safe(sync);
     }, 2000);
+    // SSE drives hot reload; polling is only a fallback when SSE is unavailable/disconnected.
     state.pollTimer = setInterval(function () {
-      fetchTheme();
-    }, 2500);
+      if (document.visibilityState === 'hidden') return;
+      if (!state.es || !state.connected) fetchTheme();
+    }, 3000);
     document.addEventListener('visibilitychange', function () {
       safe(function () {
+        var hidden = document.visibilityState === 'hidden';
         var layers = document.querySelectorAll('.oct-global-layer');
         for (var i = 0; i < layers.length; i++) {
-          if (document.visibilityState === 'hidden') pauseLayer(layers[i]);
+          if (hidden) pauseLayer(layers[i]);
           else resumeLayer(layers[i]);
+        }
+        if (!hidden) {
+          sync();
+          if (!state.es || !state.connected) fetchTheme();
         }
       });
     });

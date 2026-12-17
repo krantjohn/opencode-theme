@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const PORTS = { cdp: 8324, media: 8325, studio: 8326 };
 const CONFIG_SCHEMA_VERSION = 3;
 const PREFERRED_SAMPLES = ['sakura-night.svg', 'starry-sky.svg', 'cyber-neon.svg', 'aurora.svg'];
@@ -532,6 +532,57 @@ function generateCss(config) {
   push('html[data-oct-global="1"] [data-testid="settings-screen"] [data-component="settings-list"] {');
   push('  background-color: transparent !important;');
   push('}');
+  // Sticky settings header + its 24px dark fade strip (::before) were the black bar under the title.
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] .settings-tab-header { background: transparent !important; }');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] .settings-tab-header::before,');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] .settings-mobile-nav,');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] .settings-mobile-nav::after { background: transparent !important; }');
+  // Interface layout cards and their preview sketches are opaque bg-base/black by default; make them subtle glass.
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] [data-slot="interface-mode-option"],');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] [data-slot="navigation-mode-option"] { background: rgba(255, 255, 255, 0.07) !important; }');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] [data-slot="interface-mode-sketch"],');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] [data-slot="navigation-mode-sketch"] { background-color: rgba(255, 255, 255, 0.05) !important; }');
+  push('html[data-oct-global="1"] [data-testid="settings-screen"] .settings-nav-groups [data-slot="tabs-v2-trigger-wrapper"]:has([data-selected]) { background-color: rgba(255, 255, 255, 0.10) !important; }');
+
+  // Home + Automations: remove opaque bg-base bars/panels so the wallpaper shows through.
+  push('html[data-oct-global="1"] [data-slot="home-panel"] { background: transparent !important; box-shadow: none !important; }');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] .bg-v2-background-bg-base,');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] .bg-v2-background-bg-deep,');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] .home-session-group-header { background-color: transparent !important; }');
+  // Home rows paint opaque --home-row-background pills (selected project / hovered session); make them translucent glass.
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [data-home-row] {');
+  push('  --home-row-surface: transparent !important; --home-row-background: transparent !important; background: transparent !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [data-home-row]:hover,');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [data-home-row]:focus-within,');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [data-home-row][data-selected] {');
+  push('  --home-row-surface: rgba(255, 255, 255, 0.10) !important; --home-row-background: rgba(255, 255, 255, 0.10) !important; background: rgba(255, 255, 255, 0.10) !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] .home-session-group-header::before,');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] .home-session-group-header::after { background: none !important; }');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [class*="from-v2-background-bg-base"] { background-image: none !important; }');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [data-component="home-session-search-panel"] {');
+  push('  background: linear-gradient(180deg, rgba(14, 14, 28, 0.46), rgba(8, 8, 18, 0.60)) !important;');
+  push('  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34) !important;');
+  if (blurActive) {
+    push('  -webkit-backdrop-filter: blur(var(--oct-glass-blur)) saturate(1.35) !important;');
+    push('  backdrop-filter: blur(var(--oct-glass-blur)) saturate(1.35) !important;');
+  }
+  push('}');
+  push('html[data-oct-global="1"] [data-slot="home-session-search-field"] { background-color: rgba(255, 255, 255, 0.09) !important; }');
+  push('html[data-oct-global="1"] [data-slot="home-panel"] [data-component="home-projects-dropdown"] { background-color: rgba(255, 255, 255, 0.10) !important; }');
+  push('html[data-oct-global="1"] [data-slot="automations-panel"],');
+  push('html[data-oct-global="1"] .automations-screen {');
+  push('  background: linear-gradient(180deg, rgba(12, 12, 24, 0.30), rgba(8, 8, 16, 0.42)) !important;');
+  push('  box-shadow: none !important;');
+  if (blurActive) {
+    push('  -webkit-backdrop-filter: blur(var(--oct-glass-blur)) saturate(1.3) !important;');
+    push('  backdrop-filter: blur(var(--oct-glass-blur)) saturate(1.3) !important;');
+  }
+  push('}');
+  push('html[data-oct-global="1"] [data-slot="automations-panel"] .bg-v2-background-bg-base,');
+  push('html[data-oct-global="1"] [data-slot="automations-panel"] .bg-v2-background-bg-deep,');
+  push('html[data-oct-global="1"] [data-slot="automations-panel"] [class*="bg-v2-background-bg-layer"] { background-color: transparent !important; }');
 
   // Liquid glass composer + dialogs.
   if (glass.enabled) {
