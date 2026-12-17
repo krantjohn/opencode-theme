@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const PORTS = { cdp: 8324, media: 8325, studio: 8326 };
 const CONFIG_SCHEMA_VERSION = 3;
 const PREFERRED_SAMPLES = ['sakura-night.svg', 'starry-sky.svg', 'cyber-neon.svg', 'aurora.svg'];
@@ -583,6 +583,47 @@ function generateCss(config) {
   push('html[data-oct-global="1"] [data-slot="automations-panel"] .bg-v2-background-bg-base,');
   push('html[data-oct-global="1"] [data-slot="automations-panel"] .bg-v2-background-bg-deep,');
   push('html[data-oct-global="1"] [data-slot="automations-panel"] [class*="bg-v2-background-bg-layer"] { background-color: transparent !important; }');
+
+  // Chat timeline + markdown: replace opaque black tool bars, file cards, code blocks and tables with translucent liquid-glass surfaces.
+  push('html[data-oct-global="1"] [data-component="collapsed-tool-group"] > [data-component="collapsible"].tool-collapsible > [data-slot="collapsible-trigger"][aria-expanded="true"],');
+  push('html[data-oct-global="1"] :is([data-component="edit-tool"], [data-component="write-tool"], [data-component="apply-patch-tool"]) > [data-component="collapsible"] > [data-slot="collapsible-trigger"][aria-expanded="true"],');
+  push('html[data-oct-global="1"] :is([data-component="edit-tool"], [data-component="write-tool"], [data-component="apply-patch-tool"]) > [data-component="collapsible"] > [data-slot="collapsible-trigger"][data-locked],');
+  push('html[data-oct-global="1"] [data-component="accordion"][data-scope="apply-patch"] [data-slot="accordion-header"] {');
+  push('  background: linear-gradient(135deg, rgba(30, 28, 56, 0.52), rgba(12, 12, 24, 0.62)) !important;');
+  push('  border: 1px solid rgba(255, 255, 255, 0.10) !important;');
+  push('  border-radius: 10px !important;');
+  push('  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 6px 18px rgba(0, 0, 0, 0.16) !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-component="accordion"][data-scope="apply-patch"] [data-slot="accordion-header"] { overflow: hidden; }');
+  push('html[data-oct-global="1"] [data-component="markdown"] [data-component="markdown-code"] {');
+  push('  --markdown-code-background: transparent !important;');
+  push('  --markdown-shell-code-background: transparent !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-component="markdown"] [data-component="markdown-code"] > pre,');
+  push('html[data-oct-global="1"] [data-component="markdown"] [data-component="markdown-code"] pre.highlights,');
+  push('html[data-oct-global="1"] [data-component="markdown"] [data-component="markdown-code"] .highlights {');
+  push('  background: linear-gradient(135deg, rgba(28, 26, 54, 0.50), rgba(10, 10, 22, 0.62)) !important;');
+  push('  background-color: rgba(12, 12, 24, 0.54) !important;');
+  push('  border: 1px solid rgba(255, 255, 255, 0.10) !important;');
+  push('  border-radius: 10px !important;');
+  push('  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.16) !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-component="markdown"] [data-component="markdown-table"] {');
+  push('  background: linear-gradient(135deg, rgba(28, 26, 54, 0.46), rgba(10, 10, 22, 0.56)) !important;');
+  push('  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 8px 22px rgba(0, 0, 0, 0.16) !important;');
+  push('  border-radius: 10px !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-component="markdown"] [data-component="markdown-table"] tbody {');
+  push('  background: transparent !important;');
+  push('  box-shadow: none !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-slot="user-message-text"] {');
+  push('  background: linear-gradient(135deg, rgba(34, 30, 58, 0.50), rgba(14, 14, 28, 0.58)) !important;');
+  push('  border: 1px solid rgba(255, 255, 255, 0.10) !important;');
+  push('  border-radius: 12px !important;');
+  push('  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 6px 18px rgba(0, 0, 0, 0.16) !important;');
+  push('}');
+  push('html[data-oct-global="1"] [data-slot="user-message-attachment"] { background: rgba(255, 255, 255, 0.06) !important; border-radius: 10px !important; }');
 
   // Liquid glass composer + dialogs.
   if (glass.enabled) {

@@ -141,6 +141,12 @@ test('engine: config, CSS generation, slot and theme updates', () => {
   assert.match(css, /data-slot="automations-panel"/);
   assert.match(css, /data-component="home-session-search-panel"/);
   assert.match(css, /home-session-group-header/);
+  assert.match(css, /\[data-home-row\]/);
+  assert.match(css, /home-session-search-field/);
+  assert.match(css, /markdown-table/);
+  assert.match(css, /pre\.highlights/);
+  assert.match(css, /data-scope="apply-patch"/);
+  assert.match(css, /user-message-text/);
   assert.match(css, /linear-gradient\(135deg, rgba\(32, 30, 56/);
   assert.doesNotMatch(css, /oct-petals-fall/);
   assert.match(css, /radial-gradient\(ellipse at center/);
@@ -711,7 +717,7 @@ test('studio server: static UI, theme/slot APIs, uploads, presets, Wallpaper Eng
     const iconRes = await fetch(`${base}/icon.png`);
     assert.equal(iconRes.status, 200);
     assert.match(iconRes.headers.get('content-type'), /image\/png/);
-    assert.match(html, /v1\.8\.0/);
+    assert.match(html, /v1\.8\.1/);
     assert.match(html, /class="topbar"/);
     assert.doesNotMatch(html, /class="sidebar"/);
     assert.match(html, /class="brand-icon"><img src="\/icon\.png"/);

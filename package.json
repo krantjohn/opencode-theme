@@ -1,6 +1,6 @@
 {
   "name": "opencode-theme",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Anime-style theme injector & Studio workbench for OpenCode Desktop (5 wallpaper slots, video wallpapers, liquid glass, presets)",
   "type": "commonjs",
   "main": "core/theme_engine.js",
