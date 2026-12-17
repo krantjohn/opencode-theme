@@ -31,9 +31,10 @@ node core/theme_engine.js --studio
 ## 发布流程（维护者）
 
 1. 更新 `package.json`、`package-lock.json`、`core/theme_engine.js` 的 `VERSION`、`studio/public/index.html` 版本号与 `CHANGELOG.md`。
-2. 运行 `npm test` 与 `npm run build-release`。
+2. 先运行 `npm test` 与 `npm run build-release`：**必须在本地构建**，同步更新本机 `dist\OpenCodeThemeStudio\`（快捷方式指向这里）与根目录 `OpenCodeThemeStudio.exe`，不要只依赖 GitHub Actions 云端构建。
 3. 提交并打标签：`git tag vX.Y.Z && git push origin main --tags`。
 4. 推送标签后 `.github/workflows/release.yml` 会在 Windows runner 上重新测试、构建并上传 `OpenCodeThemeStudio-win-x64.zip` 到 GitHub Releases；也可以手动执行 `gh release create vX.Y.Z dist/OpenCodeThemeStudio-win-x64.zip --generate-notes`。
+5. 发布后确认本机 `dist\OpenCodeThemeStudio\studio\public\index.html` 的版本号与新版本一致，并启动一次 `dist\OpenCodeThemeStudio\OpenCodeThemeStudio.exe` 验证界面已更新。
 
 ## 安全说明
 
